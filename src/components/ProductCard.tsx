@@ -180,7 +180,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showBadge = true }) 
 
   const productDetailSlug = product.slug?.endsWith('-250g')
     ? product.slug.replace(/-250g$/, '')
-    : product.slug;
+    : (product.slug || product.id || (product as any)._id);
 
   return (
     <div className="group bg-card rounded-xl overflow-hidden shadow-card hover:shadow-hover transition-all duration-300 border border-transparent hover:border-black/5 flex flex-col h-full">

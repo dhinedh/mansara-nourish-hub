@@ -109,11 +109,38 @@ const normalizeId = (item: any) => ({
     id: item.id || item._id
 });
 
-const normalizeCategory = (item: any) => ({
-    ...item,
-    id: item.id || item._id,
-    value: item.slug || item.value || item.name.toLowerCase(),
-    slug: item.slug || item.value || item.name.toLowerCase()
+const normalizeCategory = (item: any) => {
+    const safeName = (item.name || '').toLowerCase();
+    return {
+        ...item,
+        id: item.id || item._id,
+        value: item.slug || item.value || safeName,
+        slug: item.slug || item.value || safeName
+    };
+};
+
+const normalizeProductPrice = (p: any, fallbackMrp?: number) => {
+    const price = p.price || 0;
+    const offerPrice = p.offerPrice;
+    const defaultMrp = fallbackMrp || (price > 100 ? 165 : 75);
+    const originalPrice = p.originalPrice || defaultMrp;
+
+    const mrp = originalPrice || (offerPrice && offerPrice < price ? price : price);
+    const selling = offerPrice || price;
+
+    return {
+        ...p,
+        price: selling,
+        offerPrice: selling < mrp ? selling : undefined,
+        originalPrice: mrp
+    };
+};
+
+const normalizeProductForStore = (p: any) => ({
+    ...normalizeProductPrice(p, p.originalPrice),
+    variants: Array.isArray(p.variants)
+        ? p.variants.map((v: any) => normalizeProductPrice(v, v.originalPrice || p.originalPrice))
+        : []
 });
 
 const extractArray = (data: any, key: string): any[] => {
@@ -129,14 +156,16 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v12'; // Bumped to v12: force fresh live pricing sync on load
+const CACHE_KEY = 'mansara-store-cache-v13'; // Bumped to v13: fix missing-slug crash on StoreContext API merge
 
 // ========================================
 // STORE PROVIDER
 // ========================================
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [products, setProducts] = useState<Product[]>(sortInStockFirst(fallbackProducts as any));
+    const [products, setProducts] = useState<Product[]>(
+        sortInStockFirst((fallbackProducts as any[]).map(normalizeProductForStore))
+    );
     const [combos, setCombos] = useState<Combo[]>(staticCombos as any);
     const [categories, setCategories] = useState<Category[]>(staticCategories as any);
     const [isLoading, setIsLoading] = useState(false);
@@ -187,10 +216,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
             // 2. Products Merge (API First, but clean local descriptions, images & names take priority over generic/empty DB fallbacks)
             const resolvedProducts = apiProducts.map(apiP => {
+                const apiSlug = typeof apiP.slug === 'string' ? apiP.slug : '';
                 const staticP = staticProducts.find(p =>
-                    p.slug === apiP.slug ||
-                    p.slug === apiP.slug.replace(/-250g$/, '') ||
-                    `${p.slug}-250g` === apiP.slug
+                    (apiSlug && (
+                        p.slug === apiSlug ||
+                        p.slug === apiSlug.replace(/-250g$/, '') ||
+                        `${p.slug}-250g` === apiSlug
+                    )) ||
+                    (p.id && p.id === apiP.id) ||
+                    (p._id && p._id === apiP._id)
                 );
 
                 const cleanStaticP: any = staticP ? { ...staticP } : {};
@@ -207,7 +241,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                         : (cleanStaticP.images || (apiP.image ? [apiP.image] : [])));
 
                 if (Array.isArray(safeImages)) {
-                    safeImages = safeImages.filter((img: string) => !img.includes('zoom'));
+                    safeImages = safeImages.filter((img: string) => typeof img === 'string' && !img.includes('zoom'));
                 }
 
                 const safeDescription = (apiP.description && apiP.description.trim().length > 0 && !apiP.description.includes('Authentic South Indian health mix product prepared in Chennai using traditional slow-roasting'))
@@ -242,13 +276,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 }
 
                 let cleanImage = apiP.image || cleanStaticP.image || (safeImages && safeImages[0]) || '';
-                if (apiP.slug === 'millet-fusion-idly-podi' || cleanStaticP.slug === 'millet-fusion-idly-podi') {
+                if (apiSlug === 'millet-fusion-idly-podi' || cleanStaticP.slug === 'millet-fusion-idly-podi') {
                     cleanImage = '/products/millet-idly-podi-front.jpg';
                     safeImages = [
                         '/products/millet-idly-podi-front.jpg',
                         '/products/millet-idly-podi-back.jpg'
                     ];
-                } else if (apiP.slug === 'traditional-idly-podi' || cleanStaticP.slug === 'traditional-idly-podi') {
+                } else if (apiSlug === 'traditional-idly-podi' || cleanStaticP.slug === 'traditional-idly-podi') {
                     cleanImage = '/products/traditional-idly-podi-front.jpg';
                     safeImages = [
                         '/products/traditional-idly-podi-front.jpg',
@@ -264,27 +298,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     cleanImage = '/products/ragi-choco-malt-normal.jpg';
                 }
 
-                // Robust Pricing Normalization
-                const normalizePrice = (p: any) => {
-                    const price = p.price || 0;
-                    const offerPrice = p.offerPrice;
-                    const defaultMrp = cleanStaticP.originalPrice || (price > 100 ? 165 : 75);
-                    const originalPrice = p.originalPrice || defaultMrp;
-
-                    const mrp = originalPrice || (offerPrice && offerPrice < price ? price : price);
-                    const selling = offerPrice || price;
-
-                    return {
-                        ...p,
-                        price: selling,
-                        offerPrice: selling < mrp ? selling : undefined,
-                        originalPrice: mrp
-                    };
-                };
-
                 const merged = {
                     ...cleanStaticP,
                     ...apiP,
+                    slug: apiSlug || cleanStaticP.slug || apiP.id || apiP._id,
                     image: cleanImage,
                     images: safeImages,
                     description: safeDescription,
@@ -293,10 +310,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     storage: safeStorage,
                     highlights: safeHighlights,
                     short_description: safeShortDesc,
-                    variants: (apiP.variants && apiP.variants.length > 0 ? apiP.variants : (staticP?.variants || [])).map(normalizePrice)
+                    variants: (apiP.variants && apiP.variants.length > 0 ? apiP.variants : (staticP?.variants || [])).map((v: any) =>
+                        normalizeProductPrice(v, cleanStaticP.originalPrice)
+                    )
                 };
 
-                return normalizePrice(merged);
+                return normalizeProductPrice(merged, cleanStaticP.originalPrice);
             });
 
             // 3. Combos Merge
