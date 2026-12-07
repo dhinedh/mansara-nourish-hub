@@ -292,16 +292,22 @@ export const notifyMe = async (productId: string, whatsapp: string, userId?: str
 // PAYMENT API
 // ========================================
 
-export const createPaymentOrder = async (amount: number) => {
+export const createPaymentOrder = async (amount: number, items?: any[]) => {
     const response = await fetch(`${API_URL}/payment/create-order`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             ...(localStorage.getItem('mansara-token') ? { Authorization: `Bearer ${localStorage.getItem('mansara-token')}` } : {})
         },
-        body: JSON.stringify({ amount })
+        body: JSON.stringify({ amount, ...(items ? { items } : {}) })
     });
-    if (!response.ok) throw new Error('Failed to create payment order');
+    if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        const err: any = new Error(errData.message || 'Failed to create payment order');
+        err.code = errData.code;
+        err.status = response.status;
+        throw err;
+    }
     return response.json();
 };
 
@@ -487,8 +493,11 @@ export const createOrder = async (orderData: any, token: string) => {
             body: JSON.stringify(orderData),
         });
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Failed to create order');
+            const errorData = await response.json().catch(() => ({}));
+            const err: any = new Error(errorData.message || 'Failed to create order');
+            err.code = errorData.code;
+            err.status = response.status;
+            throw err;
         }
         return await response.json();
     } catch (error) {

@@ -5,6 +5,7 @@ import Layout from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useStore } from '@/context/StoreContext';
 import { createOrder, createPaymentOrder, verifyPayment } from '@/lib/api';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
@@ -14,6 +15,7 @@ import SEO from '@/components/SEO';
 const Checkout: React.FC = () => {
   const { items, getCartTotal, clearCart } = useCart();
   const { user, isAuthenticated, refreshUser } = useAuth();
+  const { refetch: refetchStore } = useStore();
   const navigate = useNavigate();
   const [step, setStep] = React.useState(1);
   const [orderPlaced, setOrderPlaced] = React.useState(false);
@@ -287,8 +289,16 @@ const Checkout: React.FC = () => {
         }
 
         try {
-          // 1. Create Razorpay Order
-          const orderData = await createPaymentOrder(totalAmount);
+          // 1. Create Razorpay Order (server validates live prices & active offer slots)
+          const paymentItems = items.map(item => ({
+            product: item.id,
+            type: item.type,
+            name: item.name,
+            quantity: item.quantity,
+            price: item.price,
+            weight: item.weight
+          }));
+          const orderData = await createPaymentOrder(totalAmount, paymentItems);
 
           // 2. Open Razorpay Checktout
           const options = {
@@ -344,7 +354,12 @@ const Checkout: React.FC = () => {
 
         } catch (err: any) {
           console.error("Payment initialization failed", err);
-          toast.error("Failed to initialize payment. Please try again.");
+          if (err?.code === 'PRICE_UPDATED' || err?.status === 409) {
+            await refetchStore();
+            toast.error(err.message || "Some product prices have updated. Please review your cart.");
+          } else {
+            toast.error(err?.message || "Failed to initialize payment. Please try again.");
+          }
           setIsProcessing(false);
           return;
         }
@@ -404,7 +419,10 @@ const Checkout: React.FC = () => {
       toast.success("Order placed successfully! Check your WhatsApp for confirmation.");
     } catch (error: any) {
       console.error('[Checkout] Order placement failed:', error);
-      toast.error(error.response?.data?.message || "Failed to place order. Please try again.");
+      if (error?.code === 'PRICE_UPDATED' || error?.status === 409) {
+        await refetchStore();
+      }
+      toast.error(error.response?.data?.message || error.message || "Failed to place order. Please try again.");
     } finally {
       setIsProcessing(false);
     }

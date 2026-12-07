@@ -129,7 +129,7 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v11'; // Bumped to v11: synced 250g health mixes MRP to 165 across store and CRM
+const CACHE_KEY = 'mansara-store-cache-v12'; // Bumped to v12: force fresh live pricing sync on load
 
 // ========================================
 // STORE PROVIDER
@@ -329,7 +329,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [products.length]);
 
     useEffect(() => {
-        fetchData();
+        fetchData(true);
         const interval = setInterval(() => fetchData(true), 600000);
         return () => clearInterval(interval);
     }, [fetchData]);
