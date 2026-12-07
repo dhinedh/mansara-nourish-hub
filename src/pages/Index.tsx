@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Leaf, Sparkles, Heart, Activity, ShieldCheck, Globe, BookOpen, Layers } from 'lucide-react';
+import { ArrowRight, Leaf, Sparkles, Heart, Activity, ShieldCheck, Globe, BookOpen, Layers, Tag } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/ProductCard';
@@ -45,6 +45,14 @@ const Index: React.FC = () => {
     [products]
   );
 
+  // Active special ₹1 offer products (auto-hides each item & section automatically once its offer closes)
+  const specialOfferProducts = useMemo(() =>
+    sortInStockFirst(
+      products.filter(p => p.isActive !== false && (Boolean(p.offerNotice) || p.price <= 1))
+    ),
+    [products]
+  );
+
   return (
     <Layout>
       <SEO 
@@ -53,6 +61,44 @@ const Index: React.FC = () => {
         url="/"
       />
       <HeroSlider />
+
+      {/* Special ₹1 Offer Section (Only shown while active offer products exist) */}
+      {!isLoading && specialOfferProducts.length > 0 && (
+        <section className="py-12 sm:py-16 bg-gradient-to-b from-amber-50/70 to-background border-b border-amber-200/50 relative overflow-hidden">
+          <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 max-w-[1400px] mx-auto relative z-10">
+            <div className="text-center mb-8 sm:mb-10 lg:mb-12">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 text-xs font-bold uppercase tracking-wider mb-4 border border-amber-500/30">
+                <Tag className="w-3 h-3" />
+                Special Offer
+              </span>
+              <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+                Special Deals on Rice Podi Mixes
+              </h2>
+              <div className="w-20 h-1 bg-amber-500 mx-auto rounded-full mb-4" />
+              <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto px-4 leading-relaxed">
+                Enjoy authentic Chennai-style Rice Podi Mixes at a special introductory offer price
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+              {specialOfferProducts.map((product, index) => (
+                <div key={product.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center mt-10 sm:mt-12">
+              <Link to="/offers">
+                <Button variant="outline" size="lg" className="text-sm sm:text-base px-8 py-6 rounded-full border-2 hover:bg-amber-500 hover:text-black hover:border-amber-500 transition-all duration-300 shadow-sm hover:shadow-lg btn-shine group">
+                  View All Offers
+                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* New Arrivals Section */}
       <section className="py-12 sm:py-16 lg:py-20 bg-brand-cream/30 relative overflow-hidden">
