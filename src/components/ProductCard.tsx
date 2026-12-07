@@ -62,7 +62,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showBadge = true }) 
   const cleanProductName = product.name?.replace(/Nutriminix/g, 'NutriMix') || product.name;
 
   const hasVariants = product.variants && product.variants.length > 0;
-  const [selectedVariant, setSelectedVariant] = useState(hasVariants ? product.variants![0] : null);
+  const [selectedWeight, setSelectedWeight] = useState<string | null>(
+    hasVariants ? product.variants![0].weight : null
+  );
+
+  // Always resolve the live variant from `product.variants` so API price updates reflect immediately
+  const selectedVariant = hasVariants
+    ? (product.variants!.find(v => v.weight === selectedWeight) || product.variants![0])
+    : null;
 
   // Determine effective stock
   const stock = selectedVariant ? selectedVariant.stock : product.stock;
@@ -308,7 +315,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showBadge = true }) 
         product={product}
         actionType={pendingAction}
         onConfirm={(variant) => {
-          setSelectedVariant(variant);
+          setSelectedWeight(variant?.weight || null);
           if (pendingAction === 'cart') performAddToCart(variant);
           if (pendingAction === 'buy') performBuyNow(variant);
         }}

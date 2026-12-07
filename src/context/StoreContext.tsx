@@ -157,7 +157,7 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v14'; // Bumped to v14: surface conditional offerNotice for packet delivery on active promo items
+const CACHE_KEY = 'mansara-store-cache-v15'; // Bumped to v15: clear stale pre-fix variant price caches
 
 // ========================================
 // STORE PROVIDER
