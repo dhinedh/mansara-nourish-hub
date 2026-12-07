@@ -32,6 +32,7 @@ export interface Product {
     storage?: string;
     weight?: string;
     isOffer: boolean;
+    offerNotice?: string;
     isNewArrival: boolean;
     isFeatured: boolean;
     isActive?: boolean;
@@ -156,7 +157,7 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v13'; // Bumped to v13: fix missing-slug crash on StoreContext API merge
+const CACHE_KEY = 'mansara-store-cache-v14'; // Bumped to v14: surface conditional offerNotice for packet delivery on active promo items
 
 // ========================================
 // STORE PROVIDER

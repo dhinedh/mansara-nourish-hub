@@ -21,8 +21,9 @@ const WhatsAppBuyButton: React.FC<WhatsAppBuyButtonProps> = ({ product, variant,
         const phoneNumber = import.meta.env.VITE_BOTBIZ_PHONE_NUMBER || '918838887064';
         const price = variant ? variant.price : product.price;
         const name = product.name + (variant ? ` (${variant.weight})` : '');
+        const noticeSuffix = product.offerNotice ? ` [${product.offerNotice}]` : '';
 
-        const message = `Namaste Mansara Foods! 🙏 I'm interested in buying: *${name}* (Price: ₹${price}). Could you please help me with the order?`;
+        const message = `Namaste Mansara Foods! 🙏 I'm interested in buying: *${name}* (Price: ₹${price})${noticeSuffix}. Could you please help me with the order?`;
         const encodedMessage = encodeURIComponent(message);
         const waUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
 

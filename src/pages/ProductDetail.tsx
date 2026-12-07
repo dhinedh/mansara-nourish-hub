@@ -541,6 +541,13 @@ const ProductDetail: React.FC = () => {
                     )}
                   </div>
 
+                  {product.offerNotice && (
+                    <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium flex items-start gap-2">
+                      <span className="shrink-0">📦</span>
+                      <span>{product.offerNotice}</span>
+                    </div>
+                  )}
+
                   {currentStock > 0 ? (
                     <p className="text-sm text-green-700 font-medium mb-4 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-green-500 inline-block"></span>

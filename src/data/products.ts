@@ -23,6 +23,7 @@ export interface Product {
   storage: string;
   weight: string;
   isOffer: boolean;
+  offerNotice?: string;
   isNewArrival: boolean;
   isFeatured: boolean;
   isActive?: boolean;

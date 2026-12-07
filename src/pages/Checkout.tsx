@@ -15,7 +15,7 @@ import SEO from '@/components/SEO';
 const Checkout: React.FC = () => {
   const { items, getCartTotal, clearCart } = useCart();
   const { user, isAuthenticated, refreshUser } = useAuth();
-  const { refetch: refetchStore } = useStore();
+  const { products, refetch: refetchStore } = useStore();
   const navigate = useNavigate();
   const [step, setStep] = React.useState(1);
   const [orderPlaced, setOrderPlaced] = React.useState(false);
@@ -852,6 +852,14 @@ const Checkout: React.FC = () => {
                                 </span>
                               )}
                             </p>
+                            {(() => {
+                              const liveProd = products.find(p => p.id === item.id || p._id === item.id);
+                              return liveProd?.offerNotice ? (
+                                <p className="mt-1.5 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium inline-block">
+                                  📦 {liveProd.offerNotice}
+                                </p>
+                              ) : null;
+                            })()}
                             <div className="mt-2 text-sm flex items-center flex-wrap gap-x-2">
                               <span className="font-medium text-slate-900">
                                 Delivery by {formattedDate}

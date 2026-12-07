@@ -253,6 +253,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showBadge = true }) 
               <p className="text-xs text-muted-foreground font-medium mt-1">
                 {hasVariants ? `Available in: ${weightVarieties}` : product.weight}
               </p>
+              {product.offerNotice && (
+                <p className="mt-2 px-2.5 py-1.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium leading-snug">
+                  📦 {product.offerNotice}
+                </p>
+              )}
             </div>
             <button
               onClick={handleAddToCartClick}

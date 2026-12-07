@@ -6,6 +6,7 @@ import PageHero from '@/components/layout/PageHero';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useStore } from '@/context/StoreContext';
 import ProgressiveImage from '@/components/ui/ProgressiveImage';
 import SEO from '@/components/SEO';
 
@@ -31,6 +32,7 @@ const Cart: React.FC = () => {
     clearCart
   } = useCart();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { products } = useStore();
   const navigate = useNavigate();
 
   // Local state for instant UI updates
@@ -179,6 +181,14 @@ const Cart: React.FC = () => {
                               </p>
                             )}
                           </div>
+                          {(() => {
+                            const liveProd = products.find(p => p.id === item.id || p._id === item.id);
+                            return liveProd?.offerNotice ? (
+                              <p className="mt-2 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium inline-block">
+                                📦 {liveProd.offerNotice}
+                              </p>
+                            ) : null;
+                          })()}
                         </div>
                         <button
                           onClick={() => handleRemove(item.id)}
