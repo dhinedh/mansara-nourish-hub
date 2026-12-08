@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, User, ShoppingCart, Menu, X } from 'lucide-react';
+import { Search, User, ShoppingCart, Menu, X, LayoutDashboard, Package, MapPin, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { Input } from '@/components/ui/input';
@@ -126,16 +134,53 @@ const Header: React.FC = () => {
             </Button>
           )}
 
-          <Link to={isAuthenticated ? "/account" : "/login"}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={isAuthenticated ? `Account (${user?.name || 'My Account'})` : 'Login'}
-              className="text-foreground hover:bg-black/5 transition-all duration-300 hover:scale-110 min-h-[48px] min-w-[48px]"
-            >
-              <User className={`h-5 w-5 transition-all duration-300 ${isAuthenticated ? 'text-primary' : ''}`} />
-            </Button>
-          </Link>
+          {isAuthenticated ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Account (${user?.name || 'My Account'})`}
+                  className="text-foreground hover:bg-black/5 transition-all duration-300 hover:scale-110 min-h-[48px] min-w-[48px]"
+                >
+                  <User className="h-5 w-5 transition-all duration-300 text-primary" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel className="truncate font-medium">
+                  {user?.name || 'My Account'}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/account?tab=overview')} className="cursor-pointer">
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  <span>Overview</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/account?tab=orders')} className="cursor-pointer">
+                  <Package className="mr-2 h-4 w-4" />
+                  <span>Orders</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/account?tab=addresses')} className="cursor-pointer">
+                  <MapPin className="mr-2 h-4 w-4" />
+                  <span>Addresses</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/account?tab=settings')} className="cursor-pointer">
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Settings</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link to="/login">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Login"
+                className="text-foreground hover:bg-black/5 transition-all duration-300 hover:scale-110 min-h-[48px] min-w-[48px]"
+              >
+                <User className="h-5 w-5 transition-all duration-300" />
+              </Button>
+            </Link>
+          )}
 
           <Link to="/cart">
             <Button

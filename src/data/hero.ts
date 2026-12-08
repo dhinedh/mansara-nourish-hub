@@ -53,6 +53,15 @@ export const heroConfig: HeroConfig = {
             subtitle: 'Handcrafted Heritage Recipes Delivered Worldwide',
             ctaText: 'View Combos',
             ctaLink: '/combos'
+        },
+        {
+            id: '3',
+            image: '/hero-porridge-desktop.png',
+            mobileImage: '/hero-porridge-mobile.png',
+            title: 'Wholesome Traditional Porridge Mixes',
+            subtitle: 'Urad Dal, Black Rice & Ancient Millet Blends for Everyday Energy',
+            ctaText: 'Shop Porridge Mixes',
+            ctaLink: '/products?category=urad-porridge-mix'
         }
     ],
     newArrivals: {

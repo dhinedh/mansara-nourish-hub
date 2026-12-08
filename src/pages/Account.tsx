@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,10 +18,17 @@ import {
 import { toast } from 'sonner';
 import { mockAddresses } from '@/data/mockData';
 
+type AccountTab = 'overview' | 'orders' | 'addresses' | 'settings';
+const VALID_TABS: AccountTab[] = ['overview', 'orders', 'addresses', 'settings'];
+
 const Account: React.FC = () => {
     const { user: contextUser, logout, isLoading: authLoading } = useAuth();
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'addresses' | 'settings'>('overview');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialTab = searchParams.get('tab') as AccountTab | null;
+    const [activeTab, setActiveTab] = useState<AccountTab>(
+        initialTab && VALID_TABS.includes(initialTab) ? initialTab : 'overview'
+    );
     const [orders, setOrders] = useState<any[]>([]);
     const [userProfile, setUserProfile] = useState<any>(null); // Store fresh user data here
     const [loading, setLoading] = useState(false);
@@ -39,6 +46,15 @@ const Account: React.FC = () => {
         zip: '',
         isDefault: false
     });
+
+    useEffect(() => {
+        const tabParam = searchParams.get('tab') as AccountTab | null;
+        if (tabParam && VALID_TABS.includes(tabParam)) {
+            setActiveTab(tabParam);
+        } else if (!tabParam) {
+            setActiveTab('overview');
+        }
+    }, [searchParams]);
 
     useEffect(() => {
         if (contextUser) {
@@ -87,9 +103,14 @@ const Account: React.FC = () => {
         navigate('/login');
     };
 
+    const handleTabChange = (id: AccountTab) => {
+        setActiveTab(id);
+        setSearchParams({ tab: id });
+    };
+
     const SidebarItem = ({ id, icon: Icon, label }: { id: typeof activeTab, icon: any, label: string }) => (
         <button
-            onClick={() => setActiveTab(id)}
+            onClick={() => handleTabChange(id)}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${activeTab === id
                 ? 'bg-primary text-primary-foreground font-medium shadow-sm'
                 : 'text-muted-foreground hover:bg-accent/10 hover:text-accent'

@@ -110,6 +110,13 @@ export const categories: Category[] = [
     "name": "Rice Mixes",
     "value": "rice-mixes",
     "slug": "rice-mixes"
+  },
+  {
+    "id": "6ae96b12698d8640acdc1eeb",
+    "_id": "6ae96b12698d8640acdc1eeb",
+    "name": "Wellness",
+    "value": "wellness",
+    "slug": "wellness"
   }
 ];
 
@@ -1006,10 +1013,10 @@ export const products: Product[] = [
     "price": 75,
     "offerPrice": 70,
     "originalPrice": 75,
-    "image": "/products/rice-mix-pirandai-normal.jpg",
+    "image": "/products/rice-mix-pirandai-wide.jpg",
     "images": [
-      "/products/rice-mix-pirandai-normal.jpg",
       "/products/rice-mix-pirandai-wide.jpg",
+      "/products/rice-mix-pirandai-normal.jpg",
       "/products/rice-mix-pirandai-top.jpg",
       "/products/rice-mix-pirandai-product.jpg",
       "/products/rice-mix-pirandai-back.jpg"
@@ -1041,6 +1048,45 @@ export const products: Product[] = [
         "stock": 100
       }
     ]
+  },
+  {
+    "id": "6b1445f1aef8913b1cc5822f",
+    "_id": "6b1445f1aef8913b1cc5822f",
+    "slug": "mansara-wellness-herbal-bathing-powder",
+    "updatedAt": "2026-12-09T00:00:00.000Z",
+    "name": "Mansara Wellness - Herbal Bathing Powder",
+    "category": "wellness",
+    "categoryId": "6ae96b12698d8640acdc1eeb",
+    "price": 120,
+    "offerPrice": null,
+    "originalPrice": 150,
+    "image": "/products/herbal-bathing-powder-front.jpg",
+    "images": [
+      "/products/herbal-bathing-powder-front.jpg",
+      "/products/herbal-bathing-powder-top.jpg",
+      "/products/herbal-bathing-powder-back.jpg"
+    ],
+    "description": "MANSARA Wellness Bathing Powder is a traditional herbal blend crafted with time-tested natural ingredients. It gently cleanses the skin, removes excess oil, improves skin texture, and enhances natural glow—without harmful chemicals.",
+    "ingredients": "Kasthuri Manjal, Rose Petals, Orange Peel, Mysore Dhal, Whole Moong Dhal, Soap Nut, Nutmeg, Vettiver, Badam, Sembaruthi, Aavarampoo, Kichili Kilangu.",
+    "howToUse": "Take required quantity. Mix with water / milk / rose water. Apply on body/face. Gently scrub & rinse.",
+    "storage": "Store in a cool & dry place. Keep away from moisture. Close lid tightly after use.",
+    "weight": "100g",
+    "isOffer": false,
+    "isNewArrival": true,
+    "isFeatured": false,
+    "isActive": true,
+    "stock": 100,
+    "highlights": [
+      "100% Natural & Chemical Free",
+      "Natural Skin Glow & Brightening",
+      "Helps Reduce Fine Body Hair (Regular Use)",
+      "Helps Reduce Acne & Skin Blemishes",
+      "Suitable for All Skin Types"
+    ],
+    "nutrition": "",
+    "compliance": "For external use only, Do patch test before use.",
+    "short_description": "A natural traditional herbal blend (100g) for healthy glowing and refreshed skin — chemical free.",
+    "variants": []
   }
 ];
 

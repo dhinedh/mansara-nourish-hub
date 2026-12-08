@@ -12,11 +12,11 @@ import { optimizeImage, sortInStockFirst } from '@/lib/utils';
 const Products: React.FC = () => {
   const { products, isLoading, categories: storeCategories } = useStore();
   const { getBannersByPage } = useContent();
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [filteredProducts, setFilteredProducts] = useState(products);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('search');
   const categoryParam = searchParams.get('category');
+  const [selectedCategory, setSelectedCategory] = useState(() => categoryParam || 'all');
+  const [filteredProducts, setFilteredProducts] = useState(products);
 
   const items = getBannersByPage('products');
 
@@ -26,12 +26,21 @@ const Products: React.FC = () => {
     ...storeCategories.map(c => ({ id: c.id, name: c.name, value: c.value }))
   ];
 
-  // Initialize selectedCategory from URL if present
+  // Keep selectedCategory synchronized with URL query param across navigation & refresh
   useEffect(() => {
-    if (categoryParam) {
-      setSelectedCategory(categoryParam);
-    }
+    setSelectedCategory(categoryParam || 'all');
   }, [categoryParam]);
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    const nextParams = new URLSearchParams(searchParams);
+    if (value === 'all') {
+      nextParams.delete('category');
+    } else {
+      nextParams.set('category', value);
+    }
+    setSearchParams(nextParams);
+  };
 
   useEffect(() => {
     let result = products;
@@ -135,7 +144,7 @@ const Products: React.FC = () => {
                   {displayCategories.map((category) => (
                     <button
                       key={category.id}
-                      onClick={() => setSelectedCategory(category.value)}
+                      onClick={() => handleCategoryChange(category.value)}
                       className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${selectedCategory === category.value
                         ? 'font-semibold bg-primary/10 text-primary'
                         : 'text-muted-foreground hover:bg-secondary hover:text-foreground'

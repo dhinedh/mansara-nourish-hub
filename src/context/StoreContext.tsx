@@ -157,7 +157,7 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v15'; // Bumped to v15: clear stale pre-fix variant price caches
+const CACHE_KEY = 'mansara-store-cache-v17'; // Bumped to v17: include Wellness product & updated Pirandai/Black Rice images
 
 // ========================================
 // STORE PROVIDER
@@ -288,6 +288,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     safeImages = [
                         '/products/traditional-idly-podi-front.jpg',
                         '/products/traditional-idly-podi-back.jpg'
+                    ];
+                } else if (apiSlug === 'pirandai-power' || cleanStaticP.slug === 'pirandai-power') {
+                    cleanImage = '/products/rice-mix-pirandai-wide.jpg';
+                    safeImages = [
+                        '/products/rice-mix-pirandai-wide.jpg',
+                        '/products/rice-mix-pirandai-normal.jpg',
+                        '/products/rice-mix-pirandai-top.jpg',
+                        '/products/rice-mix-pirandai-product.jpg',
+                        '/products/rice-mix-pirandai-back.jpg'
                     ];
                 } else if (cleanImage.includes('MilletFusionIdlyPodi')) {
                     cleanImage = '/products/millet-idly-podi-front.jpg';
