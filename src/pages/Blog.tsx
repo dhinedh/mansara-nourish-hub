@@ -57,8 +57,13 @@ const Blog = () => {
                   ]
                 }}
             />
-            <PageHero pageKey="blog">
-                <span className="inline-block bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-6 border border-white/30">
+            <PageHero
+                pageKey="blog"
+                contentPlacement="top"
+                overlayClassName="bg-gradient-to-b from-black/60 via-black/20 to-transparent"
+                className="w-full aspect-[9/8] md:aspect-[2/1] lg:aspect-[12/5] max-h-[660px] pt-4 sm:pt-6 md:pt-7 lg:pt-8 pb-6 flex items-start"
+            >
+                <span className="inline-block bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-3 sm:mb-4 border border-white/30">
                     {getContent('blog', 'tagline', 'Insights & Stories')}
                 </span>
             </PageHero>

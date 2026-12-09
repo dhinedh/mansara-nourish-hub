@@ -103,7 +103,8 @@ export const heroConfig: HeroConfig = {
         subtitle: 'Review your selection of wholesome goodness.'
     },
     blog: {
-        image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80',
+        image: '/hero-blog.png',
+        mobileImage: '/hero-blog-mobile.png',
         title: 'Latest Insights',
         subtitle: 'Stories, recipes, and wellness tips from Mansara.'
     },
