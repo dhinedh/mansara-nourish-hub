@@ -266,6 +266,41 @@ const Index: React.FC = () => {
         </div>
       </section>
 
+      {/* Porridge Mixes Showcase Banner */}
+      <section className="py-8 sm:py-12 bg-background">
+        <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 max-w-[1400px] mx-auto">
+          <Link
+            to="/products?category=urad-porridge-mix"
+            className="group relative block overflow-hidden rounded-3xl border border-border/60 shadow-lg bg-stone-900"
+          >
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/hero-porridge-mobile.png" />
+              <img
+                src="/hero-porridge-desktop.png"
+                alt="Mansara Foods Wholesome Traditional Porridge Mixes"
+                className="w-full aspect-[4/5] md:aspect-[21/9] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                loading="lazy"
+              />
+            </picture>
+            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-transparent md:bg-gradient-to-r md:from-black/75 md:via-black/35 md:to-transparent" />
+            <div className="absolute inset-0 flex flex-col justify-start md:justify-center p-6 sm:p-10 md:p-14 max-w-xl">
+              <span className="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/90 text-stone-950 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <Leaf className="w-3.5 h-3.5" /> Traditional Porridge Range
+              </span>
+              <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-2">
+                Wholesome Traditional Porridge Mixes
+              </h2>
+              <p className="text-xs sm:text-sm md:text-base text-zinc-100/90 mb-5 leading-relaxed">
+                Slow-roasted Urad Dal, Karuppu Kavuni Black Rice &amp; Millet blends crafted for daily family nutrition.
+              </p>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-md transition-transform group-hover:translate-x-1">
+                Shop Porridge Mixes <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+        </div>
+      </section>
+
       {/* Shop by Category & Special Collections (Internal Linking) */}
       <section className="py-12 sm:py-16 bg-background">
         <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 max-w-[1400px] mx-auto">

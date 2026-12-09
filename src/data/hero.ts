@@ -61,7 +61,8 @@ export const heroConfig: HeroConfig = {
             title: 'Wholesome Traditional Porridge Mixes',
             subtitle: 'Urad Dal, Black Rice & Ancient Millet Blends for Everyday Energy',
             ctaText: 'Shop Porridge Mixes',
-            ctaLink: '/products?category=urad-porridge-mix'
+            ctaLink: '/products?category=urad-porridge-mix',
+            alignment: 'left'
         }
     ],
     newArrivals: {
