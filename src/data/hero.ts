@@ -81,11 +81,13 @@ export const heroConfig: HeroConfig = {
     },
     products: {
         image: '/hero-products.png',
+        mobileImage: '/hero-products-mobile.png',
         title: 'Our Clean Range',
         subtitle: 'Pure, wholesome, and made for your well-being.'
     },
     about: {
         image: '/hero-about.png',
+        mobileImage: '/hero-about-mobile.png',
         title: 'Our Tradition of Wellness',
         subtitle: 'Handcrafted with care, rooted in heritage.'
     },

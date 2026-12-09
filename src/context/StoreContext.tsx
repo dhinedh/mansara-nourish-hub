@@ -6,6 +6,7 @@ import {
     combos as staticCombos
 } from '@/data/products';
 import { fallbackProducts } from '@/data/fallbackProducts';
+import { demoCombos } from '@/data/demoCombos';
 
 import { sortInStockFirst } from '@/lib/utils';
 
@@ -157,7 +158,8 @@ const extractArray = (data: any, key: string): any[] => {
 
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
-const CACHE_KEY = 'mansara-store-cache-v17'; // Bumped to v17: include Wellness product & updated Pirandai/Black Rice images
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v1' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
 
 // ========================================
 // STORE PROVIDER
@@ -167,7 +169,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const [products, setProducts] = useState<Product[]>(
         sortInStockFirst((fallbackProducts as any[]).map(normalizeProductForStore))
     );
-    const [combos, setCombos] = useState<Combo[]>(staticCombos as any);
+    const [combos, setCombos] = useState<Combo[]>((IS_DEMO_MODE ? demoCombos : staticCombos) as any);
     const [categories, setCategories] = useState<Category[]>(staticCategories as any);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -235,11 +237,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
                 // Ensure non-empty arrays and strings don't get erased by blank or partial API values
                 // If static fallback has full gallery (5+ angles), give it priority over incomplete API/DB 3-image fallbacks
-                let safeImages = (cleanStaticP.images && cleanStaticP.images.length >= (apiP.images?.length || 0))
+                let safeImages = (IS_DEMO_MODE && Array.isArray(cleanStaticP.images) && cleanStaticP.images.some((u: string) => u.includes('-ambassador.') || u.includes('herbal-bathing-powder')))
                     ? cleanStaticP.images
-                    : ((Array.isArray(apiP.images) && apiP.images.length > 0)
-                        ? apiP.images
-                        : (cleanStaticP.images || (apiP.image ? [apiP.image] : [])));
+                    : ((cleanStaticP.images && cleanStaticP.images.length >= (apiP.images?.length || 0))
+                        ? cleanStaticP.images
+                        : ((Array.isArray(apiP.images) && apiP.images.length > 0)
+                            ? apiP.images
+                            : (cleanStaticP.images || (apiP.image ? [apiP.image] : []))));
 
                 if (Array.isArray(safeImages)) {
                     safeImages = safeImages.filter((img: string) => typeof img === 'string' && !img.includes('zoom'));
@@ -281,18 +285,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     cleanImage = '/products/millet-idly-podi-front.jpg';
                     safeImages = [
                         '/products/millet-idly-podi-front.jpg',
+                        '/products/millet-idly-podi-ambassador.jpg',
                         '/products/millet-idly-podi-back.jpg'
                     ];
                 } else if (apiSlug === 'traditional-idly-podi' || cleanStaticP.slug === 'traditional-idly-podi') {
                     cleanImage = '/products/traditional-idly-podi-front.jpg';
                     safeImages = [
                         '/products/traditional-idly-podi-front.jpg',
+                        '/products/traditional-idly-podi-ambassador.jpg',
                         '/products/traditional-idly-podi-back.jpg'
                     ];
                 } else if (apiSlug === 'pirandai-power' || cleanStaticP.slug === 'pirandai-power') {
                     cleanImage = '/products/rice-mix-pirandai-wide.jpg';
                     safeImages = [
                         '/products/rice-mix-pirandai-wide.jpg',
+                        '/products/rice-mix-pirandai-ambassador.jpg',
                         '/products/rice-mix-pirandai-normal.jpg',
                         '/products/rice-mix-pirandai-top.jpg',
                         '/products/rice-mix-pirandai-product.jpg',
@@ -311,6 +318,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 const merged = {
                     ...cleanStaticP,
                     ...apiP,
+                    ...(IS_DEMO_MODE && apiSlug === 'mansara-wellness-herbal-bathing-powder'
+                        ? {
+                            isActive: true,
+                            isNewArrival: true,
+                            stock: (typeof apiP.stock === 'number' && apiP.stock > 0) ? apiP.stock : 100,
+                            price: cleanStaticP.price || 120,
+                            originalPrice: cleanStaticP.originalPrice || 150,
+                        }
+                        : {}),
                     slug: apiSlug || cleanStaticP.slug || apiP.id || apiP._id,
                     image: cleanImage,
                     images: safeImages,
@@ -328,14 +344,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 return normalizeProductPrice(merged, cleanStaticP.originalPrice);
             });
 
+            if (IS_DEMO_MODE && !resolvedProducts.some(p => p.slug === 'mansara-wellness-herbal-bathing-powder')) {
+                const wellnessStatic = staticProducts.find(p => p.slug === 'mansara-wellness-herbal-bathing-powder');
+                if (wellnessStatic) {
+                    resolvedProducts.push(normalizeProductForStore(wellnessStatic));
+                }
+            }
+
             // 3. Combos Merge
-            const resolvedCombos = apiCombos.map(apiC => {
-                const staticC = staticCombos.find(c => c.slug === apiC.slug);
-                return {
-                    ...(staticC || {}),
-                    ...apiC
-                };
-            });
+            const resolvedCombos = IS_DEMO_MODE
+                ? demoCombos
+                : apiCombos.map(apiC => {
+                    const staticC = staticCombos.find(c => c.slug === apiC.slug);
+                    return {
+                        ...(staticC || {}),
+                        ...apiC
+                    };
+                });
 
             const sortedProducts = sortInStockFirst(resolvedProducts);
             setProducts(sortedProducts);

@@ -24,9 +24,14 @@ const About: React.FC = () => {
         }}
       />
       {/* Hero */}
-      <PageHero pageKey="about">
-        <span className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white px-6 py-2 rounded-full text-sm font-semibold mb-6 border border-white/30 animate-fade-in-up">
-          <Leaf className="h-4 w-4" />
+      <PageHero
+        pageKey="about"
+        contentPlacement="top"
+        overlayClassName="bg-gradient-to-b from-black/60 via-black/20 to-transparent"
+        className="w-full aspect-[9/8] md:aspect-[2/1] lg:aspect-[12/5] max-h-[660px] pt-4 sm:pt-6 md:pt-7 lg:pt-8 pb-6 flex items-start"
+      >
+        <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-2 sm:mb-3 border border-white/30 animate-fade-in-up">
+          <Leaf className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           Nourish from Within
         </span>
       </PageHero>

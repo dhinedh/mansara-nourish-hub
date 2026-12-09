@@ -19,6 +19,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-classic-250g-front.jpg",
     "images": [
       "/products/urad-classic-250g-normal.jpg",
+      "/products/urad-classic-250g-ambassador.jpg",
       "/products/urad-classic-250g-wide.jpg",
       "/products/urad-classic-250g-top.jpg",
       "/products/urad-classic-250g-product.jpg",
@@ -69,6 +70,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-salt-pepper-250g-front.jpg",
     "images": [
       "/products/urad-salt-pepper-250g-normal.jpg",
+      "/products/urad-salt-pepper-250g-ambassador.jpg",
       "/products/urad-salt-pepper-250g-wide.jpg",
       "/products/urad-salt-pepper-250g-top.jpg",
       "/products/urad-salt-pepper-250g-product.jpg",
@@ -119,6 +121,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-millet-magic-250g-front.jpg",
     "images": [
       "/products/urad-millet-magic-250g-normal.jpg",
+      "/products/urad-millet-magic-250g-ambassador.jpg",
       "/products/urad-millet-magic-250g-wide.jpg",
       "/products/urad-millet-magic-250g-top.jpg",
       "/products/urad-millet-magic-250g-product.jpg",
@@ -169,6 +172,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-premium-250g-front.jpg",
     "images": [
       "/products/urad-premium-250g-normal.jpg",
+      "/products/urad-premium-250g-ambassador.jpg",
       "/products/urad-premium-250g-wide.jpg",
       "/products/urad-premium-250g-top.jpg",
       "/products/urad-premium-250g-product.jpg",
@@ -220,6 +224,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/black-rice-delight-250g-front.jpg",
     "images": [
       "/products/black-rice-delight-250g-normal.jpg",
+      "/products/black-rice-delight-250g-ambassador.jpg",
       "/products/black-rice-delight-250g-wide.jpg",
       "/products/black-rice-delight-250g-top.jpg",
       "/products/black-rice-delight-250g-product.jpg",
@@ -271,6 +276,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/millet-idly-podi-front.jpg",
     "images": [
       "/products/millet-idly-podi-front.jpg",
+      "/products/millet-idly-podi-ambassador.jpg",
       "/products/millet-idly-podi-back.jpg"
     ],
     "description": "A nutritious millet-enriched idly podi combining lentils, millets, and spices for a healthy traditional side dish. An authentic, no preservative idly podi online favorite from Chennai, prepared with traditional slow-roasted lentils, sesame seeds, red chillies, and digestive herbs. Perfect as a flavorful gunpowder podi home delivery side dish for idlis, dosas, and warm rice tossed in pure ghee or gingelly oil.",
@@ -349,6 +355,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/ragi-choco-malt-normal.jpg",
     "images": [
       "/products/ragi-choco-malt-normal.jpg",
+      "/products/ragi-choco-malt-ambassador.jpg",
       "/products/ragi-choco-malt-wide.jpg",
       "/products/ragi-choco-malt-top.jpg",
       "/products/ragi-choco-malt-product.jpg",
@@ -398,6 +405,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/nutrimix-normal.jpg",
     "images": [
       "/products/nutrimix-normal.jpg",
+      "/products/nutrimix-ambassador.jpg",
       "/products/nutrimix-wide.jpg",
       "/products/nutrimix-top.jpg",
       "/products/nutrimix-product.jpg",
@@ -447,6 +455,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/traditional-idly-podi-front.jpg",
     "images": [
       "/products/traditional-idly-podi-front.jpg",
+      "/products/traditional-idly-podi-ambassador.jpg",
       "/products/traditional-idly-podi-back.jpg"
     ],
     "description": "Mansara Traditional Idly Podi (Classic Gunpowder) is an authentic South Indian breakfast condiment expertly blended to bring the genuine taste of home-cooked tiffins to your dining table. Crafted from a balanced combination of four roasted pulses—black gram (Urad Dal), Bengal gram, green gram, and fried gram—this podi is enriched with whole dried red chilies, Kashmiri chili for vibrant color, black pepper, toor dal, and aromatic asafoetida.\n\nEvery batch is slow-roasted over low flame to extract the deep, nutty aromas of the lentils before being ground to a coarse, textured perfection. To serve, mix two tablespoons with pure sesame (gingelly) oil, melted ghee, or coconut oil to form a savory paste, and dip soft warm idlies, crispy dosas, uthappams, or pooris. Packed with plant protein and dietary fiber, Mansara Traditional Idly Podi contains zero preservatives, synthetic colors, or artificial flavor enhancers, making it an essential pantry staple for every South Indian food lover.",
@@ -493,6 +502,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/rice-mix-paruppu-normal.jpg",
     "images": [
       "/products/rice-mix-paruppu-normal.jpg",
+      "/products/rice-mix-paruppu-ambassador.jpg",
       "/products/rice-mix-paruppu-wide.jpg",
       "/products/rice-mix-paruppu-top.jpg",
       "/products/rice-mix-paruppu-product.jpg",
@@ -542,6 +552,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/rice-mix-karuveppillai-normal.jpg",
     "images": [
       "/products/rice-mix-karuveppillai-normal.jpg",
+      "/products/rice-mix-karuveppillai-ambassador.jpg",
       "/products/rice-mix-karuveppillai-wide.jpg",
       "/products/rice-mix-karuveppillai-top.jpg",
       "/products/rice-mix-karuveppillai-product.jpg",
@@ -591,6 +602,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/rice-mix-kothamalli-normal.jpg",
     "images": [
       "/products/rice-mix-kothamalli-normal.jpg",
+      "/products/rice-mix-kothamalli-ambassador.jpg",
       "/products/rice-mix-kothamalli-wide.jpg",
       "/products/rice-mix-kothamalli-top.jpg",
       "/products/rice-mix-kothamalli-product.jpg",
@@ -640,6 +652,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/rice-mix-murungai-normal.jpg",
     "images": [
       "/products/rice-mix-murungai-normal.jpg",
+      "/products/rice-mix-murungai-ambassador.jpg",
       "/products/rice-mix-murungai-wide.jpg",
       "/products/rice-mix-murungai-top.jpg",
       "/products/rice-mix-murungai-product.jpg",
@@ -689,6 +702,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/rice-mix-pirandai-wide.jpg",
     "images": [
       "/products/rice-mix-pirandai-wide.jpg",
+      "/products/rice-mix-pirandai-ambassador.jpg",
       "/products/rice-mix-pirandai-normal.jpg",
       "/products/rice-mix-pirandai-top.jpg",
       "/products/rice-mix-pirandai-product.jpg",
@@ -738,6 +752,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-classic-250g-front.jpg",
     "images": [
       "/products/urad-classic-250g-normal.jpg",
+      "/products/urad-classic-250g-ambassador.jpg",
       "/products/urad-classic-250g-wide.jpg",
       "/products/urad-classic-250g-top.jpg",
       "/products/urad-classic-250g-product.jpg",
@@ -779,6 +794,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-salt-pepper-250g-front.jpg",
     "images": [
       "/products/urad-salt-pepper-250g-normal.jpg",
+      "/products/urad-salt-pepper-250g-ambassador.jpg",
       "/products/urad-salt-pepper-250g-wide.jpg",
       "/products/urad-salt-pepper-250g-top.jpg",
       "/products/urad-salt-pepper-250g-product.jpg",
@@ -820,6 +836,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-millet-magic-250g-front.jpg",
     "images": [
       "/products/urad-millet-magic-250g-normal.jpg",
+      "/products/urad-millet-magic-250g-ambassador.jpg",
       "/products/urad-millet-magic-250g-wide.jpg",
       "/products/urad-millet-magic-250g-top.jpg",
       "/products/urad-millet-magic-250g-product.jpg",
@@ -861,6 +878,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/urad-premium-250g-front.jpg",
     "images": [
       "/products/urad-premium-250g-normal.jpg",
+      "/products/urad-premium-250g-ambassador.jpg",
       "/products/urad-premium-250g-wide.jpg",
       "/products/urad-premium-250g-top.jpg",
       "/products/urad-premium-250g-product.jpg",
@@ -902,6 +920,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/black-rice-delight-250g-front.jpg",
     "images": [
       "/products/black-rice-delight-250g-normal.jpg",
+      "/products/black-rice-delight-250g-ambassador.jpg",
       "/products/black-rice-delight-250g-wide.jpg",
       "/products/black-rice-delight-250g-top.jpg",
       "/products/black-rice-delight-250g-product.jpg",
@@ -943,6 +962,7 @@ export const fallbackProducts: Product[] = [
     "image": "/products/herbal-bathing-powder-front.jpg",
     "images": [
       "/products/herbal-bathing-powder-front.jpg",
+      "/products/herbal-bathing-powder-ambassador.jpg",
       "/products/herbal-bathing-powder-top.jpg",
       "/products/herbal-bathing-powder-back.jpg"
     ],

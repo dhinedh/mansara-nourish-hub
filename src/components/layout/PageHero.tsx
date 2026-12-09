@@ -6,25 +6,62 @@ interface PageHeroProps {
     pageKey: keyof Omit<HeroConfig, 'home' | 'homeSettings'>;
     children?: React.ReactNode;
     className?: string;
+    contentPlacement?: 'center' | 'top';
+    overlayClassName?: string;
 }
 
-const PageHero: React.FC<PageHeroProps> = ({ pageKey, children, className = "py-16 md:py-24" }) => {
+const PageHero: React.FC<PageHeroProps> = ({
+    pageKey,
+    children,
+    className = "py-16 md:py-24",
+    contentPlacement = 'center',
+    overlayClassName = 'bg-black/20',
+}) => {
     const { heroConfig } = useHeroContent();
     const content = heroConfig[pageKey];
 
     if (!content) return null;
 
+    const imagePositionClass = contentPlacement === 'top' ? 'object-bottom' : '';
+    const headingClass = contentPlacement === 'top'
+        ? 'font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-1.5 sm:mb-2 tracking-tight drop-shadow-md'
+        : 'font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 tracking-tight';
+    const subtitleClass = contentPlacement === 'top'
+        ? 'text-zinc-100 text-xs sm:text-base md:text-lg max-w-2xl leading-snug sm:leading-relaxed font-medium drop-shadow'
+        : 'text-zinc-200 text-lg max-w-2xl leading-relaxed font-medium';
+
     return (
         <section className={`relative overflow-hidden ${className}`}>
             {/* Background Image */}
             <div className="absolute inset-0 z-0">
-                <ProgressiveImage
-                    src={content.image}
-                    alt={content.title || 'Page Hero'}
-                    className="w-full h-full object-cover"
-                />
-                {/* Lighter overlay for better readability of image-embedded text */}
-                <div className="absolute inset-0 bg-black/20" />
+                {content.mobileImage ? (
+                    <>
+                        <ProgressiveImage
+                            src={content.image}
+                            alt={content.title || 'Page Hero'}
+                            loading="eager"
+                            fetchpriority="high"
+                            className={`hidden md:block w-full h-full object-cover ${imagePositionClass}`}
+                        />
+                        <ProgressiveImage
+                            src={content.mobileImage}
+                            alt={content.title || 'Page Hero'}
+                            loading="eager"
+                            fetchpriority="high"
+                            className={`block md:hidden w-full h-full object-cover ${imagePositionClass}`}
+                        />
+                    </>
+                ) : (
+                    <ProgressiveImage
+                        src={content.image}
+                        alt={content.title || 'Page Hero'}
+                        loading="eager"
+                        fetchpriority="high"
+                        className={`w-full h-full object-cover ${imagePositionClass}`}
+                    />
+                )}
+                {/* Overlay for readability */}
+                <div className={`absolute inset-0 ${overlayClassName}`} />
             </div>
 
             {/* Content */}
@@ -33,12 +70,12 @@ const PageHero: React.FC<PageHeroProps> = ({ pageKey, children, className = "py-
                     {children}
 
                     {content.title && (
-                        <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 tracking-tight">
+                        <h1 className={headingClass}>
                             {content.title}
                         </h1>
                     )}
                     {content.subtitle && (
-                        <p className="text-zinc-200 text-lg max-w-2xl leading-relaxed font-medium">
+                        <p className={subtitleClass}>
                             {content.subtitle}
                         </p>
                     )}

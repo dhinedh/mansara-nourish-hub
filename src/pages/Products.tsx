@@ -104,7 +104,12 @@ const Products: React.FC = () => {
       />
       <div className="min-h-screen bg-background">
         {/* Hero Banner */}
-        <PageHero pageKey="products" className="py-24 md:py-36" />
+        <PageHero
+          pageKey="products"
+          contentPlacement="top"
+          overlayClassName="bg-gradient-to-b from-black/70 via-black/25 to-transparent"
+          className="w-full aspect-[5/4] md:aspect-[2/1] lg:aspect-[12/5] max-h-[660px] pt-5 sm:pt-7 md:pt-8 lg:pt-10 pb-6 flex items-start"
+        />
 
         {/* Promotional Banners */}
         <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 max-w-[1400px] mx-auto mt-8">

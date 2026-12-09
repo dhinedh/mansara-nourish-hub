@@ -37,35 +37,54 @@ const ComboCard: React.FC<ComboCardProps> = ({ combo }) => {
   const savings = combo.originalPrice - combo.comboPrice;
   const productNames = (combo.products || []).map(id => getProduct(id)?.name).filter(Boolean);
   const imageUrl = optimizeImage(combo.image, 500);
+  const hasDetailPage = Boolean(combo.slug && getProduct(combo.slug));
+
+  const imageContent = (
+    <>
+      <ProgressiveImage
+        src={imageUrl}
+        alt={`${combo.name} - Mansara Foods Combo Pack`}
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        loading="lazy"
+        width={500}
+        height={375}
+      />
+
+      {/* Savings Badge */}
+      <div className="absolute top-3 right-3">
+        <span className="bg-accent text-accent-foreground text-sm font-bold px-4 py-2 rounded-full">
+          Save ₹{savings}
+        </span>
+      </div>
+    </>
+  );
 
   return (
     <div className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-hover transition-all duration-300 transform hover:-translate-y-1">
       {/* Image Container */}
-      <Link to={`/product/${combo.slug || 'ultimate-wellness-combo-5-mixes'}`} className="block relative aspect-[4/3] bg-secondary overflow-hidden group">
-        <ProgressiveImage
-          src={imageUrl}
-          alt={`${combo.name} - Mansara Foods Combo Pack`}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
-          width={500}
-          height={375}
-        />
-
-        {/* Savings Badge */}
-        <div className="absolute top-3 right-3">
-          <span className="bg-accent text-accent-foreground text-sm font-bold px-4 py-2 rounded-full">
-            Save ₹{savings}
-          </span>
+      {hasDetailPage ? (
+        <Link to={`/product/${combo.slug}`} className="block relative aspect-[4/3] bg-secondary overflow-hidden group">
+          {imageContent}
+        </Link>
+      ) : (
+        <div className="block relative aspect-[4/3] bg-secondary overflow-hidden group">
+          {imageContent}
         </div>
-      </Link>
+      )}
 
       {/* Content */}
       <div className="p-5">
-        <Link to={`/product/${combo.slug || 'ultimate-wellness-combo-5-mixes'}`}>
-          <h3 className="font-heading font-bold text-foreground text-lg mb-2 hover:text-primary transition-colors">
+        {hasDetailPage ? (
+          <Link to={`/product/${combo.slug}`}>
+            <h3 className="font-heading font-bold text-foreground text-lg mb-2 hover:text-primary transition-colors">
+              {combo.name}
+            </h3>
+          </Link>
+        ) : (
+          <h3 className="font-heading font-bold text-foreground text-lg mb-2">
             {combo.name}
           </h3>
-        </Link>
+        )}
 
         <p className="text-muted-foreground text-sm mb-3">
           {combo.description}
