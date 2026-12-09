@@ -135,6 +135,7 @@ export const products: Product[] = [
     "image": "/products/urad-classic-250g-front.jpg",
     "images": [
       "/products/urad-classic-250g-normal.jpg",
+      "/products/urad-classic-250g-ambassador.jpg",
       "/products/urad-classic-250g-wide.jpg",
       "/products/urad-classic-250g-top.jpg",
       "/products/urad-classic-250g-product.jpg",

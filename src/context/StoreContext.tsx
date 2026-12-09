@@ -159,7 +159,7 @@ const extractArray = (data: any, key: string): any[] => {
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
 const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v2' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
+const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v3' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
 
 // ========================================
 // STORE PROVIDER
