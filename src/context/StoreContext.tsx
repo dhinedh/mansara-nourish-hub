@@ -159,7 +159,7 @@ const extractArray = (data: any, key: string): any[] => {
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
 const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v1' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
+const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v2' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
 
 // ========================================
 // STORE PROVIDER
@@ -281,7 +281,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 }
 
                 let cleanImage = apiP.image || cleanStaticP.image || (safeImages && safeImages[0]) || '';
-                if (apiSlug === 'millet-fusion-idly-podi' || cleanStaticP.slug === 'millet-fusion-idly-podi') {
+                const baseSlug = (apiSlug || cleanStaticP.slug || '').replace(/-250g$/, '');
+                if (IS_DEMO_MODE && [
+                    'urad-porridge-mix-classic',
+                    'urad-porridge-mix-salt-pepper',
+                    'urad-porridge-mix-millet-magic',
+                    'urad-porridge-mix-premium',
+                    'black-rice-delight-porridge-mix'
+                ].includes(baseSlug) && cleanStaticP.image) {
+                    cleanImage = cleanStaticP.image;
+                } else if (apiSlug === 'millet-fusion-idly-podi' || cleanStaticP.slug === 'millet-fusion-idly-podi') {
                     cleanImage = '/products/millet-idly-podi-front.jpg';
                     safeImages = [
                         '/products/millet-idly-podi-front.jpg',
