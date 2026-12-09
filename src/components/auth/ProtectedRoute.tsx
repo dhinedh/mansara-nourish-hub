@@ -65,7 +65,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         return (
             <Navigate
                 to={loginPath}
-                state={{ from: location.pathname }}
+                state={{ from: `${location.pathname}${location.search}` }}
                 replace
             />
         );

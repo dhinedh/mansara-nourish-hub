@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, User, ShoppingCart, Menu, X, LayoutDashboard, Package, MapPin, Settings } from 'lucide-react';
+import { Search, User, ShoppingCart, Menu, X, LayoutDashboard, Package, MapPin, Settings, LogIn, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -35,7 +35,7 @@ const Header: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { getCartCount } = useCart();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchQuery.trim()) {
@@ -134,53 +134,58 @@ const Header: React.FC = () => {
             </Button>
           )}
 
-          {isAuthenticated ? (
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Account (${user?.name || 'My Account'})`}
-                  className="text-foreground hover:bg-black/5 transition-all duration-300 hover:scale-110 min-h-[48px] min-w-[48px]"
-                >
-                  <User className="h-5 w-5 transition-all duration-300 text-primary" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel className="truncate font-medium">
-                  {user?.name || 'My Account'}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/account?tab=overview')} className="cursor-pointer">
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
-                  <span>Overview</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/account?tab=orders')} className="cursor-pointer">
-                  <Package className="mr-2 h-4 w-4" />
-                  <span>Orders</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/account?tab=addresses')} className="cursor-pointer">
-                  <MapPin className="mr-2 h-4 w-4" />
-                  <span>Addresses</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/account?tab=settings')} className="cursor-pointer">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Link to="/login">
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Login"
+                aria-label={isAuthenticated ? `Account (${user?.name || 'My Account'})` : 'Account menu'}
                 className="text-foreground hover:bg-black/5 transition-all duration-300 hover:scale-110 min-h-[48px] min-w-[48px]"
               >
-                <User className="h-5 w-5 transition-all duration-300" />
+                <User className={`h-5 w-5 transition-all duration-300 ${isAuthenticated ? 'text-primary' : ''}`} />
               </Button>
-            </Link>
-          )}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 z-[100]">
+              <DropdownMenuLabel className="truncate font-medium">
+                {isAuthenticated ? (user?.name || 'My Account') : 'Account Menu'}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => navigate('/account?tab=overview')} className="cursor-pointer">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                <span>Overview</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/account?tab=orders')} className="cursor-pointer">
+                <Package className="mr-2 h-4 w-4" />
+                <span>Orders</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/account?tab=addresses')} className="cursor-pointer">
+                <MapPin className="mr-2 h-4 w-4" />
+                <span>Addresses</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/account?tab=settings')} className="cursor-pointer">
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {isAuthenticated ? (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    logout();
+                    navigate('/');
+                  }}
+                  className="cursor-pointer text-red-600 focus:text-red-600"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sign Out</span>
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={() => navigate('/login')} className="cursor-pointer font-medium text-primary">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  <span>Sign In / Register</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <Link to="/cart">
             <Button
