@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 
-import { blogPosts as fallbackBlogPosts } from '@/data/blogPosts';
+import { blogPosts as fallbackBlogPosts, normalizeBlogPost } from '@/data/blogPosts';
 
 interface BlogPost {
     _id: string;
@@ -38,7 +38,7 @@ const BlogDetail = () => {
             try {
                 const data = await fetchBlogPostById(slug);
                 if (data && data.title) {
-                    setPost(data);
+                    setPost(normalizeBlogPost(data));
                 }
             } catch (error) {
                 console.log('[Blog] API load notice - relying on static article fallback');

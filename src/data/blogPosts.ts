@@ -228,4 +228,57 @@ export const blogPosts: BlogPost[] = [
   }
 ];
 
+const LEGACY_BLOG_IMAGE_MAP: Record<string, string> = {
+  '/products/SaltnPepperFront.jpg': '/products/urad-salt-pepper-250g-front.jpg',
+  '/products/black-rice-delight-front.jpg': '/products/black-rice-delight-250g-front.jpg',
+  '/products/urad-classic-front.jpg': '/products/urad-classic-250g-front.jpg',
+  '/products/urad-millet-magic-front.jpg': '/products/urad-millet-magic-250g-front.jpg',
+};
+
+const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+
+/**
+ * Normalize API blog responses against static fallback posts so featuredImage,
+ * legacy image filenames, unpopulated author ObjectIds, and relatedProducts render cleanly.
+ */
+export function normalizeBlogPost<T extends Record<string, any>>(post: T): T & BlogPost {
+  const fallback = blogPosts.find(
+    (p) => (post.slug && p.slug === post.slug) || (post._id && p._id === post._id)
+  );
+
+  const rawImg = post.image || post.featuredImage || '';
+  const mappedImg = LEGACY_BLOG_IMAGE_MAP[rawImg] || rawImg;
+  const isLegacySeedImg =
+    !rawImg ||
+    rawImg in LEGACY_BLOG_IMAGE_MAP ||
+    (/^\/products\/[^/]+-front\.jpg$/i.test(rawImg) && !rawImg.includes('-250g-'));
+  const resolvedImage =
+    (isLegacySeedImg ? fallback?.image || mappedImg : mappedImg) ||
+    fallback?.image ||
+    '/products/urad-classic-250g-front.jpg';
+
+  const rawAuthor =
+    typeof post.author === 'object' && post.author !== null
+      ? post.author.name || ''
+      : typeof post.author === 'string'
+        ? post.author
+        : '';
+  const resolvedAuthor =
+    rawAuthor && !OBJECT_ID_REGEX.test(rawAuthor.trim())
+      ? rawAuthor
+      : fallback?.author || 'Mansara Team';
+
+  return {
+    ...fallback,
+    ...post,
+    image: resolvedImage,
+    author: resolvedAuthor,
+    category: post.category || fallback?.category || 'Nutrition',
+    relatedProducts:
+      Array.isArray(post.relatedProducts) && post.relatedProducts.length > 0
+        ? post.relatedProducts
+        : fallback?.relatedProducts,
+  } as T & BlogPost;
+}
+
 export default blogPosts;

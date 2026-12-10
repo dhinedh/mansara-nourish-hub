@@ -7,7 +7,7 @@ import { Calendar, User, ArrowRight, Loader2 } from 'lucide-react';
 import { useContent } from '@/context/ContentContext';
 import SEO from '@/components/SEO';
 
-import { blogPosts as fallbackBlogPosts } from '@/data/blogPosts';
+import { blogPosts as fallbackBlogPosts, normalizeBlogPost } from '@/data/blogPosts';
 
 interface BlogPost {
     _id: string;
@@ -31,7 +31,7 @@ const Blog = () => {
             try {
                 const data = await fetchBlogPosts();
                 if (Array.isArray(data) && data.length > 0) {
-                    setPosts(data);
+                    setPosts(data.map((item: any) => normalizeBlogPost(item)));
                 }
             } catch (error) {
                 console.error('Failed to load live blog posts, using fallback:', error);
