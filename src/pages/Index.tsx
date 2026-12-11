@@ -30,8 +30,19 @@ const ProductSkeleton: React.FC = () => (
 import { sortInStockFirst } from '@/lib/utils';
 
 const Index: React.FC = () => {
-  const { products, isLoading } = useStore();
+  const { products, categories: storeCategories, isLoading } = useStore();
   const { getContent } = useContent();
+
+  const isCategoryActive = (slug: string) => {
+    if (!Array.isArray(storeCategories) || storeCategories.length === 0) return true;
+    const target = slug.toLowerCase();
+    return storeCategories.some(
+      (c: any) =>
+        (c.slug && String(c.slug).toLowerCase() === target) ||
+        (c.value && String(c.value).toLowerCase() === target) ||
+        (c.name && String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, '-') === target)
+    );
+  };
 
   // Memoize to prevent recalculation on every render - ensure top 4 products are displayed
   const featuredProducts = useMemo(() => {
@@ -318,90 +329,100 @@ const Index: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
-            <Link
-              to="/products?category=urad-porridge-mix"
-              className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  Urad Porridge Mixes
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  Classic, Salt &amp; Pepper, Millet Magic, and Premium whole black gram blends.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
-                Explore Urad Mixes &rarr;
-              </span>
-            </Link>
+            {isCategoryActive('urad-porridge-mix') && (
+              <Link
+                to="/products?category=urad-porridge-mix"
+                className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
+                    Urad Porridge Mixes
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    Classic, Salt &amp; Pepper, Millet Magic, and Premium whole black gram blends.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
+                  Explore Urad Mixes &rarr;
+                </span>
+              </Link>
+            )}
 
-            <Link
-              to="/products?category=black-rice-mix"
-              className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  Black Rice Mixes
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  Antioxidant-dense Karuppu Kavuni rice porridge mix for vitality &amp; stamina.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
-                Explore Black Rice &rarr;
-              </span>
-            </Link>
+            {isCategoryActive('black-rice-mix') && (
+              <Link
+                to="/products?category=black-rice-mix"
+                className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
+                    Black Rice Mixes
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    Antioxidant-dense Karuppu Kavuni rice porridge mix for vitality &amp; stamina.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
+                  Explore Black Rice &rarr;
+                </span>
+              </Link>
+            )}
 
-            <Link
-              to="/products?category=millet-fusion-mix"
-              className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  Millet Fusion Mixes
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  Multi-millet health blends with finger millet, foxtail, and sprouted pulses.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
-                Explore Millet Mixes &rarr;
-              </span>
-            </Link>
+            {isCategoryActive('millet-fusion-mix') && (
+              <Link
+                to="/products?category=millet-fusion-mix"
+                className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
+                    Millet Fusion Mixes
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    Multi-millet health blends with finger millet, foxtail, and sprouted pulses.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
+                  Explore Millet Mixes &rarr;
+                </span>
+              </Link>
+            )}
 
-            <Link
-              to="/products?category=idly-podi"
-              className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  Traditional Idly Podi
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  Millet Fusion and Traditional gunpowder podis slow-roasted to perfection.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
-                Explore Idly Podi &rarr;
-              </span>
-            </Link>
+            {isCategoryActive('idly-podi') && (
+              <Link
+                to="/products?category=idly-podi"
+                className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
+                    Traditional Idly Podi
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    Millet Fusion and Traditional gunpowder podis slow-roasted to perfection.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
+                  Explore Idly Podi &rarr;
+                </span>
+              </Link>
+            )}
 
-            <Link
-              to="/products?category=rice-mixes"
-              className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  Rice Podi Mixes
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  Curry Leaves, Moringa, Coriander, and Pirandai herbal podis for hot ghee rice.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
-                Explore Rice Mixes &rarr;
-              </span>
-            </Link>
+            {isCategoryActive('rice-mixes') && (
+              <Link
+                to="/products?category=rice-mixes"
+                className="p-5 rounded-2xl bg-secondary/40 hover:bg-secondary border border-border/60 hover:border-primary/50 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-heading font-bold text-base text-foreground group-hover:text-primary transition-colors">
+                    Rice Podi Mixes
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    Curry Leaves, Moringa, Coriander, and Pirandai herbal podis for hot ghee rice.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary mt-4 inline-flex items-center">
+                  Explore Rice Mixes &rarr;
+                </span>
+              </Link>
+            )}
 
             <Link
               to="/combos"
