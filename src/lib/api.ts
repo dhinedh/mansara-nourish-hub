@@ -27,6 +27,12 @@ export const API_URL =
         ? "http://localhost:5000/api"
         : "https://api.mansarafoods.com/api");
 
+export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
+export const DEMO_CRM_API_URL =
+    import.meta.env.VITE_DEMO_CRM_API_URL ||
+    "https://mansara-crm-demo.onrender.com/api";
+
 
 // ========================================
 // AXIOS INSTANCE WITH OPTIMIZATIONS
@@ -213,6 +219,42 @@ export const fetchProducts = async (noCache = false) => {
         const url = noCache
             ? `${API_URL}/products?limit=1000&_t=${Date.now()}`
             : `${API_URL}/products?limit=1000`;
+
+        if (IS_DEMO_MODE) {
+            const crmUrl = noCache
+                ? `${DEMO_CRM_API_URL}/ecom/public/products?_t=${Date.now()}`
+                : `${DEMO_CRM_API_URL}/ecom/public/products`;
+
+            const [baseResult, crmResult] = await Promise.allSettled([
+                fetch(url).then(async (r) => {
+                    if (!r.ok) throw new Error('Failed to fetch base products');
+                    const d = await r.json();
+                    return Array.isArray(d) ? d : (d.products || d.data || []);
+                }),
+                fetch(crmUrl).then(async (r) => {
+                    if (!r.ok) throw new Error('Failed to fetch Demo CRM products');
+                    return r.json();
+                })
+            ]);
+
+            const baseProducts = baseResult.status === 'fulfilled' ? baseResult.value : [];
+            const crmPayload = crmResult.status === 'fulfilled' ? crmResult.value : null;
+
+            if (crmPayload && crmPayload.success) {
+                return {
+                    products: baseProducts,
+                    demoCrmProducts: Array.isArray(crmPayload.products) ? crmPayload.products : [],
+                    inactiveProductKeys: Array.isArray(crmPayload.inactiveProductKeys) ? crmPayload.inactiveProductKeys : [],
+                    inactiveCategoryKeys: Array.isArray(crmPayload.inactiveCategoryKeys) ? crmPayload.inactiveCategoryKeys : [],
+                    crmSynced: true
+                };
+            }
+
+            if (baseResult.status === 'fulfilled') {
+                return baseProducts;
+            }
+            throw new Error('Failed to fetch products');
+        }
 
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch products');
@@ -404,6 +446,35 @@ export const getCategories = async (noCache = false) => {
         const url = noCache
             ? `${API_URL}/categories?_t=${Date.now()}`
             : `${API_URL}/categories`;
+
+        if (IS_DEMO_MODE) {
+            const crmUrl = noCache
+                ? `${DEMO_CRM_API_URL}/ecom/public/categories?_t=${Date.now()}`
+                : `${DEMO_CRM_API_URL}/ecom/public/categories`;
+
+            const [baseResult, crmResult] = await Promise.allSettled([
+                fetch(url).then(async (r) => {
+                    if (!r.ok) throw new Error('Failed to fetch base categories');
+                    return r.json();
+                }),
+                fetch(crmUrl).then(async (r) => {
+                    if (!r.ok) throw new Error('Failed to fetch Demo CRM categories');
+                    return r.json();
+                })
+            ]);
+
+            if (crmResult.status === 'fulfilled' && crmResult.value?.success) {
+                return {
+                    ...crmResult.value,
+                    crmSynced: true
+                };
+            }
+
+            if (baseResult.status === 'fulfilled') {
+                return baseResult.value;
+            }
+            throw new Error('Failed to fetch categories');
+        }
 
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch categories');

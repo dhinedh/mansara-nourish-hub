@@ -159,7 +159,7 @@ const extractArray = (data: any, key: string): any[] => {
 const getToken = () => localStorage.getItem('mansara-token') || '';
 
 const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v3' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
+const CACHE_KEY = IS_DEMO_MODE ? 'mansara-demo-store-cache-v4' : 'mansara-store-cache-v18'; // Demo cache isolated from production cache
 
 // ========================================
 // STORE PROVIDER
@@ -202,20 +202,115 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 getCategories(forceRefresh)
             ]);
 
-            const apiProducts = extractArray(productsData, 'products').map(normalizeId);
+            const baseApiProducts = extractArray(productsData, 'products').map(normalizeId);
+            const demoCrmProducts = (IS_DEMO_MODE && Array.isArray((productsData as any)?.demoCrmProducts))
+                ? (productsData as any).demoCrmProducts.map(normalizeId)
+                : [];
+
+            const normalizeNameKey = (rawName: any) =>
+                String(rawName || '')
+                    .replace(/Nutriminix/gi, 'NutriMix')
+                    .replace(/^Rice Podi Mix$/i, 'Home Style Paruppu Podi')
+                    .trim()
+                    .toLowerCase();
+
+            let apiProducts = [...baseApiProducts];
+            if (IS_DEMO_MODE && demoCrmProducts.length > 0) {
+                demoCrmProducts.forEach((crmP: any) => {
+                    const crmSlug = String(crmP.slug || '').toLowerCase();
+                    const crmName = normalizeNameKey(crmP.name);
+                    const matchIdx = apiProducts.findIndex((p: any) => {
+                        const pSlug = String(p.slug || '').toLowerCase();
+                        const pName = normalizeNameKey(p.name);
+                        return (
+                            (crmP.id && (p.id === crmP.id || p._id === crmP.id)) ||
+                            (crmSlug && pSlug && (pSlug === crmSlug || pSlug === crmSlug.replace(/-250g$/, '') || `${pSlug}-250g` === crmSlug)) ||
+                            (crmName && pName && pName === crmName)
+                        );
+                    });
+                    if (matchIdx >= 0) {
+                        const existing = apiProducts[matchIdx];
+                        const hasCrmUploadedImage = typeof crmP.image === 'string' && crmP.image.includes('/uploads/');
+                        apiProducts[matchIdx] = {
+                            ...existing,
+                            category: crmP.category || existing.category,
+                            categoryId: crmP.categoryId || existing.categoryId,
+                            categoryName: crmP.categoryName || existing.categoryName,
+                            stock: typeof crmP.stock === 'number' ? crmP.stock : existing.stock,
+                            isActive: crmP.isActive !== false,
+                            image: hasCrmUploadedImage ? crmP.image : (existing.image || crmP.image),
+                            images: hasCrmUploadedImage
+                                ? [crmP.image, ...((Array.isArray(existing.images) ? existing.images : []).filter((u: string) => u !== crmP.image))]
+                                : existing.images
+                        };
+                    } else {
+                        apiProducts.push(crmP);
+                    }
+                });
+            }
+
             const apiCombos = extractArray(combosData, 'combos').map(normalizeId);
             const apiCategories = extractArray(categoriesData, 'categories').map(normalizeCategory);
+            const allCrmCategories = (IS_DEMO_MODE && Array.isArray((categoriesData as any)?.allCategories))
+                ? (categoriesData as any).allCategories.map(normalizeCategory)
+                : [];
 
-            // 1. Categories Merge
-            const mergedCategories = [...staticCategories];
+            // Collect inactive category & product keys from Demo CRM so deactivated items stay hidden
+            const inactiveCategoryKeys = new Set<string>();
+            if (IS_DEMO_MODE) {
+                const rawInactiveCats = Array.isArray((productsData as any)?.inactiveCategoryKeys)
+                    ? (productsData as any).inactiveCategoryKeys
+                    : [];
+                rawInactiveCats.forEach((k: any) => {
+                    if (k) inactiveCategoryKeys.add(String(k).trim().toLowerCase());
+                });
+                allCrmCategories
+                    .filter((c: any) => c.isActive === false)
+                    .forEach((c: any) => {
+                        if (c.id) inactiveCategoryKeys.add(String(c.id).trim().toLowerCase());
+                        if (c._id) inactiveCategoryKeys.add(String(c._id).trim().toLowerCase());
+                        if (c.slug) inactiveCategoryKeys.add(String(c.slug).trim().toLowerCase());
+                        if (c.value) inactiveCategoryKeys.add(String(c.value).trim().toLowerCase());
+                        if (c.name) inactiveCategoryKeys.add(String(c.name).trim().toLowerCase());
+                    });
+            }
+
+            const inactiveProductKeys = new Set<string>(
+                IS_DEMO_MODE && Array.isArray((productsData as any)?.inactiveProductKeys)
+                    ? (productsData as any).inactiveProductKeys.map((k: any) => String(k).trim().toLowerCase())
+                    : []
+            );
+
+            // 1. Categories Merge (respecting Demo CRM Active/Inactive state)
+            let mergedCategories: any[] = [...staticCategories];
             apiCategories.forEach(apiCat => {
-                const index = mergedCategories.findIndex(c => c.slug === apiCat.slug || c.id === apiCat.id);
+                const index = mergedCategories.findIndex(c =>
+                    c.slug === apiCat.slug ||
+                    c.id === apiCat.id ||
+                    (c.name && apiCat.name && c.name.trim().toLowerCase() === apiCat.name.trim().toLowerCase())
+                );
                 if (index >= 0) {
                     mergedCategories[index] = { ...mergedCategories[index], ...apiCat };
                 } else {
                     mergedCategories.push(apiCat);
                 }
             });
+            if (IS_DEMO_MODE && inactiveCategoryKeys.size > 0) {
+                staticCategories.forEach((sc: any) => {
+                    const keys = [sc.id, sc._id, sc.slug, sc.value, sc.name]
+                        .filter(Boolean)
+                        .map((v: any) => String(v).trim().toLowerCase());
+                    if (keys.some(k => inactiveCategoryKeys.has(k))) {
+                        keys.forEach(k => inactiveCategoryKeys.add(k));
+                    }
+                });
+                mergedCategories = mergedCategories.filter((c: any) => {
+                    const keys = [c.id, c._id, c.slug, c.value, c.name]
+                        .filter(Boolean)
+                        .map((v: any) => String(v).trim().toLowerCase());
+                    return !keys.some(k => inactiveCategoryKeys.has(k));
+                });
+            }
 
             // 2. Products Merge (API First, but clean local descriptions, images & names take priority over generic/empty DB fallbacks)
             const resolvedProducts = apiProducts.map(apiP => {
@@ -280,7 +375,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     apiP.name = apiP.name.replace(/Nutriminix/g, 'NutriMix');
                 }
 
-                let cleanImage = apiP.image || cleanStaticP.image || (safeImages && safeImages[0]) || '';
+                let cleanImage = apiP.image || cleanStaticP.image || (safeImages && safeImages[0]) || '/logo.png';
+                if (!Array.isArray(safeImages) || safeImages.length === 0) {
+                    safeImages = [cleanImage];
+                }
                 const baseSlug = (apiSlug || cleanStaticP.slug || '').replace(/-250g$/, '');
                 if (IS_DEMO_MODE && [
                     'urad-porridge-mix-classic',
@@ -360,6 +458,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 }
             }
 
+            // Exclude deactivated products and products in inactive categories (Demo CRM sync)
+            const activeResolvedProducts = IS_DEMO_MODE
+                ? resolvedProducts.filter((p: any) => {
+                    if (p.isActive === false) return false;
+                    const pKeys = [p.id, p._id, p.slug, p.name]
+                        .filter(Boolean)
+                        .map((v: any) => String(v).trim().toLowerCase());
+                    if (pKeys.some(k => inactiveProductKeys.has(k))) return false;
+
+                    const catKeys = [
+                        typeof p.category === 'object' ? (p.category?.id || p.category?._id || p.category?.slug || p.category?.name) : p.category,
+                        p.categoryId,
+                        p.categoryName
+                    ]
+                        .filter(Boolean)
+                        .map((v: any) => String(v).trim().toLowerCase());
+                    if (catKeys.some(k => inactiveCategoryKeys.has(k))) return false;
+                    return true;
+                })
+                : resolvedProducts;
+
             // 3. Combos Merge
             const resolvedCombos = IS_DEMO_MODE
                 ? demoCombos
@@ -371,7 +490,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     };
                 });
 
-            const sortedProducts = sortInStockFirst(resolvedProducts);
+            const sortedProducts = sortInStockFirst(activeResolvedProducts);
             setProducts(sortedProducts);
             setCombos(resolvedCombos);
             setCategories(mergedCategories);
